@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Present for You</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .hero{max-width:1100px;margin:0 auto;padding:46px 22px 10px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;align-items:center}
+  @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+  .hero h1{font-family:var(--display);font-size:clamp(48px,9vw,104px);line-height:.88;margin:0;letter-spacing:-2px}
+  .hero h1 em{font-style:normal;background:var(--ink);color:var(--lime);padding:0 12px;border-radius:12px;display:inline-block;transform:rotate(-2deg)}
+  .hero p{font-family:var(--mono);font-size:15px;line-height:1.6;max-width:480px}
+  .wall{position:relative;height:260px}
+  .wall canvas{width:100%;height:100%}
+  .games{max-width:1100px;margin:20px auto 0;padding:0 22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+  @media(max-width:900px){.games{grid-template-columns:minmax(0,1fr)}}
+  .cab{position:relative;border:4px solid var(--ink);border-radius:22px;background:#fff;box-shadow:10px 10px 0 var(--ink);overflow:hidden;
+       text-decoration:none;display:flex;flex-direction:column;transition:transform .18s}
+  .cab:hover{transform:translate(-4px,-4px) rotate(-.6deg)}
+  .cab .scr{height:180px;border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
+  .cab .scr canvas{width:100%;height:100%;display:block}
+  .cab .no{position:absolute;top:12px;left:12px;font-family:var(--mono);font-weight:700;background:var(--ink);color:#fff;padding:3px 9px;border-radius:6px;font-size:13px}
+  .cab .body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .cab h2{font-family:var(--display);font-size:28px;margin:0}
+  .cab p{margin:0;font-size:15px;line-height:1.45}
+  .cab .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-family:var(--mono);font-size:12px}
+  .cab .play{background:var(--lime);border:3px solid var(--ink);border-radius:10px;padding:6px 14px;font-family:var(--display);font-size:16px}
+  .c1 .scr{background:var(--sun)} .c2 .scr{background:#1b1b3a} .c3 .scr{background:#ffb4a2}
+  .foot{max-width:1100px;margin:40px auto 0;padding:0 22px;font-family:var(--mono);font-size:13px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .foot .sticker{background:var(--hot);color:#fff;padding:8px 14px;border-radius:30px;border:3px solid var(--ink);transform:rotate(-3deg)}
+  .view{display:none}.view.on{display:block;animation:in .35s ease}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .lvls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .lvls .btn{padding:6px 12px;font-size:14px}
+  .lvls .btn.on{background:var(--ink);color:#fff}
+  .lvls .back{background:var(--sun)}
+  .fitbox{width:100%;overflow:hidden;background:var(--sun)}
+  #pz-stage{position:relative;width:960px;height:440px;transform-origin:0 0;touch-action:none;user-select:none}
+  #pz-board{position:absolute;left:24px;top:40px;width:480px;height:360px;border:3px dashed var(--ink);border-radius:6px;
+         background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 10px,transparent 10px 20px)}
+  #pz-ghost{position:absolute;inset:0;opacity:.12;background-size:100% 100%}
+  .label{position:absolute;font-family:var(--mono);font-weight:700;font-size:13px}
+  .piece{position:absolute;border:2px solid var(--ink);box-shadow:3px 3px 0 rgba(22,22,29,.6);cursor:grab;border-radius:3px;touch-action:none}
+  .piece.drag{cursor:grabbing;box-shadow:8px 8px 0 rgba(22,22,29,.5);z-index:999}
+  .piece.done{border-color:transparent;box-shadow:none;cursor:default;border-radius:0;animation:snap .25s ease}
+  @keyframes snap{50%{filter:brightness(1.35)}}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="brand" href="#" data-game="home"><b>APP</b>ARCADE</a><span class="timer" id="timer">⏱ 10:00</span></div>
+
+<div id="home">
+<section class="hero">
+  <div>
+    <h1>A present<br>for <em>you</em> 🎁</h1>
+    <p><b>Next year you can spend your time nicely during boring calls.</b><br>Three tiny games for designers who've stared at too many screens. Pick one, play as many as you like, and post your best score in the call chat. 🏆</p>
+  </div>
+  <div class="wall"><canvas id="wall"></canvas></div>
+</section>
+
+<section class="games">
+  <a class="cab c1" href="#" data-game="puzzle">
+    <div class="scr"><span class="no">01</span><canvas id="p1"></canvas></div>
+    <div class="body">
+      <h2>Icon Jigsaw</h2>
+      <p>A wall of app icons got shredded. Drag the pieces back into place before the clock runs out.</p>
+      <div class="meta"><span>🖱 drag &amp; drop · brainy</span><span class="play">Play ▶</span></div>
+    </div>
+  </a>
+  <a class="cab c2" href="#" data-game="shooter">
+    <div class="scr"><span class="no">02</span><canvas id="p2"></canvas></div>
+    <div class="body">
+      <h2>Notification Invaders</h2>
+      <p>Pop-ups, badges and cookie banners are descending. Defend your focus time, pixel style.</p>
+      <div class="meta"><span>⬅ ➡ space · chaotic</span><span class="play">Play ▶</span></div>
+    </div>
+  </a>
+  <a class="cab c3" href="#" data-game="racer">
+    <div class="scr"><span class="no">03</span><canvas id="p3"></canvas></div>
+    <div class="body">
+      <h2>Deadline Drive</h2>
+      <p>Retro road racing through parallax hills. Grab app icons, dodge the bugs, ship on time.</p>
+      <div class="meta"><span>⬅ ➡ · fast</span><span class="play">Play ▶</span></div>
+    </div>
+  </a>
+</section>
+
+<div class="foot"><span class="sticker">Tip: click the timer to restart the 10 minutes</span><span>Works best on a laptop. Built with 100% hand-drawn, trademark-free icons.</span></div>
+</div>
+
+<!-- GAME 1: PUZZLE -->
+<div class="view" id="v-puzzle">
+<div class="game-wrap">
+  <div class="game-head">
+    <div><h1>Icon Jigsaw 🧩</h1><p>Drag the pieces onto the board. They snap when they're close.</p></div>
+    <div class="hud"><span id="pz-tm">⏱ 0:00</span><span id="pz-pc">0 / 9</span></div>
+  </div>
+  <div class="lvls" id="pz-lvls">
+    <button class="btn back" data-game="home">← Games</button>
+    <button class="btn on" data-n="3">Easy 3×3</button>
+    <button class="btn" data-n="4">Medium 4×4</button>
+    <button class="btn" data-n="5">Hard 5×5</button>
+    <button class="btn" data-n="6">Designer 6×6 😈</button>
+    <button class="btn" id="pz-peek">👀 Peek</button>
+  </div>
+  <div class="screen-box"><div class="fitbox" id="pz-fit"><div id="pz-stage">
+    <div id="pz-board"><div id="pz-ghost"></div></div>
+    <span class="label" style="left:24px;top:14px">BOARD</span>
+    <span class="label" style="left:540px;top:14px">PIECES ↓ drag me</span>
+  </div></div>
+    <div class="overlay hide" id="pz-win">
+      <h2>🎉 Pixel perfect!</h2><p id="pz-winTxt"></p>
+      <div class="keys"><button class="btn go" id="pz-next">Next level →</button><button class="btn" data-game="home">Other games</button></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- GAME 2: SHOOTER -->
+<div class="view" id="v-shooter">
+<div class="game-wrap">
+  <div class="game-head">
+    <div><h1>Notification Invaders 👾</h1><p>Protect your focus time. Every icon you pop is one less ping.</p></div>
+    <div class="hud"><span id="sh-s">SCORE 0</span><span id="sh-l">❤️❤️❤️</span><span id="sh-w">WAVE 1</span></div>
+  </div>
+  <div class="lvls"><button class="btn back" data-game="home">← Games</button></div>
+  <div class="screen-box" style="background:#1b1b3a">
+    <canvas id="sh-cv" width="720" height="480" style="image-rendering:pixelated"></canvas>
+    <div class="overlay" id="sh-ov">
+      <h2 id="sh-ovT">Notification Invaders</h2>
+      <p id="sh-ovP">The apps want your attention. Don't give it to them.</p>
+      <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">SPACE</span></div>
+      <button class="btn go" id="sh-start">Start ▶</button>
+    </div>
+  </div>
+  <div class="touch"><button id="sh-tL">◀</button><button id="sh-tF">🔥</button><button id="sh-tR">▶</button></div>
+</div>
+</div>
+
+<!-- GAME 3: RACER -->
+<div class="view" id="v-racer">
+<div class="game-wrap">
+  <div class="game-head">
+    <div><h1>Deadline Drive 🏎️</h1><p>Grab app icons for extra time. Bugs cost you seconds. Stay on the road!</p></div>
+    <div class="hud"><span id="rc-t">⏳ 30</span><span id="rc-d">0 m</span><span id="rc-s">0 km/h</span></div>
+  </div>
+  <div class="lvls"><button class="btn back" data-game="home">← Games</button></div>
+  <div class="screen-box" style="background:#ffb4a2">
+    <canvas id="rc-cv" width="720" height="440"></canvas>
+    <div class="overlay" id="rc-ov">
+      <h2 id="rc-ovT">Deadline Drive</h2>
+      <p id="rc-ovP">The release is due. Drive as far as you can before time runs out. Icons +3s, bugs −5s.</p>
+      <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">↓ brake</span></div>
+      <button class="btn go" id="rc-start">Start engine ▶</button>
+    </div>
+  </div>
+  <div class="touch"><button id="rc-tL">◀</button><button id="rc-tR">▶</button></div>
+</div>
+</div>
+
+<script src="shared.js"></script>
+<script src="puzzle.js"></script>
+<script src="shooter.js"></script>
+<script src="racer.js"></script>
+<script>
+window.ACTIVE="home";const started={};
+function go(g){
+  window.ACTIVE=g;
+  document.getElementById("home").style.display=g==="home"?"block":"none";
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+g));
+  if(g!=="home"&&!started[g]){started[g]=true;({puzzle:initPuzzle,shooter:initShooter,racer:initRacer})[g]();}
+  if(g==="puzzle"&&window.resizePuzzle)resizePuzzle();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-game]");if(!el)return;e.preventDefault();go(el.dataset.game);});
+</script>
+<script>
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
+// Floating icon wall
+const wall=document.getElementById("wall"); let wi=[];
+function initWall(){const [c,w,h]=fit(wall);wi=ICONS.slice(0,12).map((t,i)=>({t,x:(i%4)*(w/4)+w/8-30+Math.random()*20,y:Math.floor(i/4)*(h/3)+h/6-30,r:(Math.random()-.5)*.4,p:Math.random()*6}));}
+function drawWall(ts){const c=wall.getContext("2d"),w=wall.clientWidth,h=wall.clientHeight;c.clearRect(0,0,w,h);
+  wi.forEach(o=>{c.save();c.translate(o.x+30,o.y+30+Math.sin(ts/600+o.p)*6);c.rotate(o.r+Math.sin(ts/900+o.p)*.08);drawIcon(c,o.t,-30,-30,60);c.restore();});requestAnimationFrame(drawWall);}
+// Previews
+function prev1(){const [c,w,h]=fit(document.getElementById("p1"));const s=50;
+  ["chat","camera","music","map","notes","heart"].forEach((t,i)=>{c.save();c.translate(w/2-90+(i%3)*68+(i===4?30:0),h/2-55+Math.floor(i/3)*62+(i===4?18:0));c.rotate(i===4?.35:0);drawIcon(c,t,0,0,s);c.restore();});
+  c.setLineDash([6,5]);c.strokeStyle="#16161d";c.lineWidth=3;c.strokeRect(w/2+40,h/2+8,50,50);}
+function prev2(){const [c,w,h]=fit(document.getElementById("p2"));c.fillStyle="#fff";for(let i=0;i<40;i++)c.fillRect(Math.random()*w,Math.random()*h,2,2);
+  ["mail","chat","bolt","heart","play"].forEach((t,i)=>drawIcon(c,t,w/2-130+i*54,30,38));
+  c.fillStyle="#b8f15a";c.fillRect(w/2-4,h-70,8,18);c.beginPath();c.moveTo(w/2,h-48);c.lineTo(w/2-22,h-20);c.lineTo(w/2+22,h-20);c.fill();}
+function prev3(){const [c,w,h]=fit(document.getElementById("p3"));const g=c.createLinearGradient(0,0,0,h*.55);g.addColorStop(0,"#ff8fab");g.addColorStop(1,"#ffd6a5");c.fillStyle=g;c.fillRect(0,0,w,h*.55);
+  c.fillStyle="#ffbe0b";c.beginPath();c.arc(w/2,h*.5,36,Math.PI,0);c.fill();c.fillStyle="#8338ec";c.beginPath();c.moveTo(0,h*.55);for(let x=0;x<=w;x+=40)c.lineTo(x,h*.55-20-Math.sin(x/50)*18);c.lineTo(w,h*.55);c.fill();
+  c.fillStyle="#3ddc97";c.fillRect(0,h*.55,w,h);c.fillStyle="#555";c.beginPath();c.moveTo(w/2-10,h*.55);c.lineTo(w/2+10,h*.55);c.lineTo(w*.85,h);c.lineTo(w*.15,h);c.fill();
+  c.fillStyle="#ff4d6d";c.fillRect(w/2-24,h-46,48,26);c.fillStyle="#16161d";c.fillRect(w/2-28,h-24,14,10);c.fillRect(w/2+14,h-24,14,10);drawIcon(c,"bolt",w/2+30,h*.62,26);}
+function all(){initWall();prev1();prev2();prev3();}
+all(); addEventListener("resize",all); requestAnimationFrame(drawWall);
+</script>
+</body>
+</html>
