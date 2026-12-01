@@ -20,7 +20,7 @@ function update(dt){
   if(state==="play"){
     if(keys.ArrowLeft)px-=dt*2.2*Math.min(1,sp+.2); if(keys.ArrowRight)px+=dt*2.2*Math.min(1,sp+.2);
     px-=dt*sp*sp*seg.curve*0.18;
-    speed+=keys.ArrowDown?-MAXS*dt*1.4:MAXS*dt*0.35;
+    speed+=keys[" "]?-MAXS*dt*1.4:MAXS*dt*0.35;
     if(Math.abs(px)>1.05)speed-=MAXS*dt*1.1;
     px=Math.max(-2.2,Math.min(2.2,px));speed=Math.max(0,Math.min(MAXS*(1+dist/30000),speed));
     timeLeft-=dt;dist+=speed*dt/100;
@@ -28,12 +28,12 @@ function update(dt){
       if(s.item&&!s.item.taken&&Math.abs(px-s.item.off)<.28){s.item.taken=true;
         if(s.item.kind==="icon"){timeLeft+=3;flash={t:"+3s ✦",c:"#3ddc97",l:40};}else{timeLeft-=5;speed*=.45;flash={t:"BUG! −5s",c:"#e2483d",l:50};}}}
     if(timeLeft<=0){timeLeft=0;state="over";const best=Math.max(+localStorage.getItem("race_best")||0,Math.floor(dist));localStorage.setItem("race_best",best);
-      showOv("Deadline hit ⏰",`You drove ${Math.floor(dist)} m before the release went out. Best: ${best} m. Post it in the chat!`,"Drive again ↺");}
+      showOv("Deadline hit ⏰",`You scored ${Math.floor(dist).toLocaleString("en")} points before the release went out. Best: ${best.toLocaleString("en")} points. Post it in the chat!`,"Drive again ↺");}
   } else speed*=.96;
   pos=(pos+speed*dt)%(segs.length*SEG);
   bg.far+=seg.curve*sp*dt*.02;bg.mid+=seg.curve*sp*dt*.05;bg.near+=seg.curve*sp*dt*.1;
   if(flash&&--flash.l<=0)flash=null;
-  $("rc-t").textContent="⏳ "+Math.ceil(timeLeft);$("rc-d").textContent=Math.floor(dist)+" m";$("rc-s").textContent=Math.floor(sp*240)+" km/h";
+  $("rc-t").textContent="⏳ "+Math.ceil(timeLeft);$("rc-d").textContent=`★ ${Math.floor(dist).toLocaleString("en")} POINTS`;$("rc-s").textContent=Math.floor(sp*240)+" km/h";
 }
 function layer(off,col,amp,freq,yb,step){c.fillStyle=col;c.beginPath();c.moveTo(0,H);
   for(let x=0;x<=W;x+=step){const wx=x+off*W;c.lineTo(x,yb-Math.abs(Math.sin(wx/freq))*amp-Math.sin(wx/(freq*2.7))*amp*.4);}c.lineTo(W,H);c.fill();}
@@ -75,12 +75,12 @@ function car(){const lean=(keys.ArrowLeft?-1:keys.ArrowRight?1:0)*(speed>0?1:0),
 let last=performance.now();
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(window.ACTIVE==="racer"){update(dt);draw();}requestAnimationFrame(loop);}
 const ov=$("rc-ov");
-function showOv(t,p,b){$("rc-ovT").textContent=t;$("rc-ovP").textContent=p;$("rc-start").textContent=b;ov.classList.remove("hide");}
+function showOv(t,p,b){$("rc-ovT").textContent=t;$("rc-ovP").textContent=p;$("rc-start").textContent=b;ov.classList.remove("hide");$("rc-score").classList.remove("hide-btn");}
 function start(){reset();state="play";ov.classList.add("hide");}
 $("rc-start").onclick=start;
 addEventListener("keydown",e=>{if(window.ACTIVE!=="racer")return;if(e.key.startsWith("Arrow")||e.key===" ")e.preventDefault();keys[e.key]=true;
   if(state!=="play"&&(e.key===" "||e.key==="Enter"))start();});
 addEventListener("keyup",e=>keys[e.key]=false);
-[["rc-tL","ArrowLeft"],["rc-tR","ArrowRight"]].forEach(([id,k])=>{const b=$(id);b.onpointerdown=()=>{keys[k]=true;if(state!=="play")start();};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
+[["rc-tL","ArrowLeft"],["rc-tR","ArrowRight"],["rc-tB"," "]].forEach(([id,k])=>{const b=$(id);b.onpointerdown=()=>{keys[k]=true;if(state!=="play")start();};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
 reset();requestAnimationFrame(loop);
 };

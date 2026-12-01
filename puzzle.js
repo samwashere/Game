@@ -28,7 +28,7 @@ function build(n){
     d.style.left=(530+Math.random()*(400-pw))+"px";d.style.top=(40+Math.random()*(380-ph))+"px";
     d.style.transform=`rotate(${(Math.random()-.5)*14}deg)`;stage.appendChild(d);drag(d);
   });
-  $("pz-pc").textContent=`0 / ${n*n}`;$("pz-win").classList.add("hide");
+  $("pz-pc").textContent=`0 / ${n*n}`;$("pz-win").classList.add("hide");setPts(0);
   clearInterval(timerId);t0=Date.now();timerId=setInterval(()=>{$("pz-tm").textContent="⏱ "+fmt(Date.now()-t0)},500);
 }
 function drag(d){
@@ -40,13 +40,18 @@ function drag(d){
     const up=()=>{d.classList.remove("drag");d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",up);
       const dx=parseFloat(d.style.left)-d.dataset.tx,dy=parseFloat(d.style.top)-d.dataset.ty;
       if(Math.hypot(dx,dy)<Math.max(18,W/N*.3)){d.style.left=d.dataset.tx+"px";d.style.top=d.dataset.ty+"px";d.classList.add("done");d.style.zIndex=1;
-        placed++;$("pz-pc").textContent=`${placed} / ${N*N}`;if(placed===N*N)win();}};
+        placed++;$("pz-pc").textContent=`${placed} / ${N*N}`;setPts(placed*100);if(placed===N*N)win();}};
     d.addEventListener("pointermove",mv);d.addEventListener("pointerup",up);
   });
 }
-function win(){clearInterval(timerId);
-  $("pz-winTxt").textContent=`${N}×${N} solved in ${fmt(Date.now()-t0)}. Brag about it in the chat!`;
+function win(){clearInterval(timerId);const ms=Date.now()-t0,prev=JSON.parse(localStorage.getItem("pz_best")||"null");
+  // Points: 100 per piece plus up to 600 speed bonus (1 per second under 10 minutes)
+  const pts=p=>p.n*p.n*100+Math.max(0,600-Math.floor(p.ms/1000)),now={n:N,ms};
+  if(!prev||pts(now)>pts(prev))localStorage.setItem("pz_best",JSON.stringify(now));
+  setPts(pts(now));
+  $("pz-winTxt").textContent=`${pts(now).toLocaleString("en")} points! ${N}×${N} solved in ${fmt(ms)}. Brag about it in the chat!`;
   setTimeout(()=>$("pz-win").classList.remove("hide"),400);}
+const setPts=p=>$("pz-pts").textContent=`★ ${p.toLocaleString("en")} POINTS`;
 function pick(n){document.querySelectorAll("#pz-lvls [data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));build(n);}
 document.querySelectorAll("#pz-lvls [data-n]").forEach(b=>b.onclick=()=>pick(+b.dataset.n));
 $("pz-next").onclick=()=>pick(Math.min(6,N+1));

@@ -9,7 +9,7 @@ function reset(){score=0;lives=3;wave=1;player={x:W/2,inv:0};parts=[];stars=Arra
 function spawn(){bullets=[];eb=[];dir=1;enemies=[];const rows=Math.min(5,2+wave);
   for(let r=0;r<rows;r++)for(let k=0;k<9;k++)enemies.push({x:80+k*62,y:50+r*48,t:ICONS[(r*3+k)%ICONS.length],hp:r===0&&wave>2?2:1});
   quip={txt:"WAVE "+wave+" · "+QUIPS[(wave-1)%QUIPS.length],life:120};}
-function hud(){$("sh-s").textContent="SCORE "+score;$("sh-l").textContent="❤️".repeat(lives)||"💀";$("sh-w").textContent="WAVE "+wave;}
+function hud(){$("sh-s").textContent=`★ ${score.toLocaleString("en")} POINTS`;$("sh-l").textContent="❤️".repeat(lives)||"💀";$("sh-w").textContent="WAVE "+wave;}
 function boom(x,y,col,n=16){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:(Math.random()-.5)*7,l:30,col});}
 
 function update(){
@@ -35,7 +35,7 @@ function update(){
 }
 function hit(){if(state!=="play")return;lives=Math.max(0,lives-1);shake=14;player.inv=90;boom(player.x,H-44,"#b8f15a",26);
   if(lives===0){state="over";best=Math.max(best,score);localStorage.setItem("inv_best",best);
-    showOv("Inbox overflow 💥",`You scored ${score} and reached wave ${wave}. Best: ${best}. Post it in the chat!`,"Play again ↺");}}
+    showOv("Inbox overflow 💥",`You scored ${score.toLocaleString("en")} points and reached wave ${wave}. Best: ${best.toLocaleString("en")} points. Post it in the chat!`,"Play again ↺");}}
 
 function draw(){
   c.save(); if(shake)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
@@ -57,7 +57,7 @@ function draw(){
 function loop(){if(window.ACTIVE==="shooter"){update();draw();}requestAnimationFrame(loop);}
 
 const ov=$("sh-ov");
-function showOv(t,p,b){$("sh-ovT").textContent=t;$("sh-ovP").textContent=p;$("sh-start").textContent=b;ov.classList.remove("hide");}
+function showOv(t,p,b){$("sh-ovT").textContent=t;$("sh-ovP").textContent=p;$("sh-start").textContent=b;ov.classList.remove("hide");$("sh-score").classList.remove("hide-btn");}
 function start(){reset();state="play";ov.classList.add("hide");hud();}
 $("sh-start").onclick=start;
 addEventListener("keydown",e=>{if(window.ACTIVE!=="shooter")return;

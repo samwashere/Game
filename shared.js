@@ -39,10 +39,14 @@ function drawIcon(c,type,x,y,s){
   const LEN=10*60*1000;
   let start=+localStorage.getItem("arcade_start");
   if(!start||Date.now()-start>LEN+5*60*1000){start=Date.now();localStorage.setItem("arcade_start",start);}
+  let wasRunning=false;
   function tick(){
     const left=Math.max(0,LEN-(Date.now()-start)), mm=Math.floor(left/60000), ss=Math.floor(left/1000)%60;
     el.textContent = left>0 ? `⏱ ${mm}:${String(ss).padStart(2,"0")}` : "⏰ Time's up!";
     el.classList.toggle("low",left<60000);
+    // When the clock runs out during this visit, pop up the score card
+    if(left>0)wasRunning=true;
+    else if(wasRunning){wasRunning=false;if(window.openScore)window.openScore();}
   }
   tick(); setInterval(tick,1000);
   el.title="Click to restart the 10 minute clock";

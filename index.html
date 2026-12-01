@@ -48,7 +48,7 @@
 </style>
 </head>
 <body>
-<div class="topbar"><a class="brand" href="#" data-game="home"><b>APP</b>ARCADE</a><span class="timer" id="timer">⏱ 10:00</span></div>
+<div class="topbar"><a class="brand" href="#" data-game="home"><b>APP</b>ARCADE</a><span class="tb-right"><button class="btn score-btn" id="scoreBtn">🏆 Get my score</button><span class="timer" id="timer">⏱ 10:00</span></span></div>
 
 <div id="home">
 <section class="hero">
@@ -94,7 +94,7 @@
 <div class="game-wrap">
   <div class="game-head">
     <div><h1>Icon Jigsaw 🧩</h1><p>Drag the pieces onto the board. They snap when they're close.</p></div>
-    <div class="hud"><span id="pz-tm">⏱ 0:00</span><span id="pz-pc">0 / 9</span></div>
+    <div class="hud"><span class="pts" id="pz-pts">★ 0 POINTS</span><span id="pz-tm">⏱ 0:00</span><span id="pz-pc">0 / 9</span></div>
   </div>
   <div class="lvls" id="pz-lvls">
     <button class="btn back" data-game="home">← Games</button>
@@ -111,7 +111,7 @@
   </div></div>
     <div class="overlay hide" id="pz-win">
       <h2>🎉 Pixel perfect!</h2><p id="pz-winTxt"></p>
-      <div class="keys"><button class="btn go" id="pz-next">Next level →</button><button class="btn" data-game="home">Other games</button></div>
+      <div class="keys"><button class="btn go" id="pz-next">Next level →</button><button class="btn score-btn" data-score>🏆 Get my score</button><button class="btn" data-game="home">Other games</button></div>
     </div>
   </div>
 </div>
@@ -122,7 +122,7 @@
 <div class="game-wrap">
   <div class="game-head">
     <div><h1>Notification Invaders 👾</h1><p>Protect your focus time. Every icon you pop is one less ping.</p></div>
-    <div class="hud"><span id="sh-s">SCORE 0</span><span id="sh-l">❤️❤️❤️</span><span id="sh-w">WAVE 1</span></div>
+    <div class="hud"><span class="pts" id="sh-s">★ 0 POINTS</span><span id="sh-l">❤️❤️❤️</span><span id="sh-w">WAVE 1</span></div>
   </div>
   <div class="lvls"><button class="btn back" data-game="home">← Games</button></div>
   <div class="screen-box" style="background:#1b1b3a">
@@ -131,7 +131,7 @@
       <h2 id="sh-ovT">Notification Invaders</h2>
       <p id="sh-ovP">The apps want your attention. Don't give it to them.</p>
       <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">SPACE</span></div>
-      <button class="btn go" id="sh-start">Start ▶</button>
+      <div class="keys"><button class="btn go" id="sh-start">Start ▶</button><button class="btn score-btn hide-btn" id="sh-score" data-score>🏆 Get my score</button></div>
     </div>
   </div>
   <div class="touch"><button id="sh-tL">◀</button><button id="sh-tF">🔥</button><button id="sh-tR">▶</button></div>
@@ -143,7 +143,7 @@
 <div class="game-wrap">
   <div class="game-head">
     <div><h1>Deadline Drive 🏎️</h1><p>Grab app icons for extra time. Bugs cost you seconds. Stay on the road!</p></div>
-    <div class="hud"><span id="rc-t">⏳ 30</span><span id="rc-d">0 m</span><span id="rc-s">0 km/h</span></div>
+    <div class="hud"><span class="pts" id="rc-d">★ 0 POINTS</span><span id="rc-t">⏳ 30</span><span id="rc-s">0 km/h</span></div>
   </div>
   <div class="lvls"><button class="btn back" data-game="home">← Games</button></div>
   <div class="screen-box" style="background:#ffb4a2">
@@ -151,24 +151,32 @@
     <div class="overlay" id="rc-ov">
       <h2 id="rc-ovT">Deadline Drive</h2>
       <p id="rc-ovP">The release is due. Drive as far as you can before time runs out. Icons +3s, bugs −5s.</p>
-      <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">↓ brake</span></div>
-      <button class="btn go" id="rc-start">Start engine ▶</button>
+      <div class="keys"><span class="key">←</span><span class="key">→</span><span class="key">SPACE brake</span></div>
+      <div class="keys"><button class="btn go" id="rc-start">Start engine ▶</button><button class="btn score-btn hide-btn" id="rc-score" data-score>🏆 Get my score</button></div>
     </div>
   </div>
-  <div class="touch"><button id="rc-tL">◀</button><button id="rc-tR">▶</button></div>
+  <div class="touch"><button id="rc-tL">◀</button><button id="rc-tB">🛑</button><button id="rc-tR">▶</button></div>
 </div>
 </div>
 
+<script>
+// Show script errors on screen so they're easy to report
+window.addEventListener("error",e=>{const d=document.createElement("div");
+  d.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:999;background:#ff4d6d;color:#fff;font:700 13px Menlo,monospace;padding:8px 14px;border:3px solid #16161d;border-radius:10px;max-width:90vw";
+  d.textContent="Error: "+e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")";document.body.appendChild(d);});
+</script>
 <script src="shared.js"></script>
 <script src="puzzle.js"></script>
 <script src="shooter.js"></script>
 <script src="racer.js"></script>
+<script src="scorecard-v2.js"></script>
 <script>
 window.ACTIVE="home";const started={};
 function go(g){
   window.ACTIVE=g;
   document.getElementById("home").style.display=g==="home"?"block":"none";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+g));
+  if(g!=="home")localStorage.setItem("opened_"+g,Date.now());
   if(g!=="home"&&!started[g]){started[g]=true;({puzzle:initPuzzle,shooter:initShooter,racer:initRacer})[g]();}
   if(g==="puzzle"&&window.resizePuzzle)resizePuzzle();
   window.scrollTo(0,0);
