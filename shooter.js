@@ -35,7 +35,7 @@ function update(){
 }
 function hit(){if(state!=="play")return;lives=Math.max(0,lives-1);shake=14;player.inv=90;boom(player.x,H-44,"#b8f15a",26);
   if(lives===0){state="over";best=Math.max(best,score);localStorage.setItem("inv_best",best);
-    showOv("Inbox overflow 💥",`You scored ${score.toLocaleString("en")} points and reached wave ${wave}. Best: ${best.toLocaleString("en")} points. Post it in the chat!`,"Play again ↺");}}
+    showOv("Inbox overflow 💥",`You scored ${score.toLocaleString("en")} points and reached wave ${wave}. Best: ${best.toLocaleString("en")} points. Grab your score 👇`,"Play again ↺");}}
 
 function draw(){
   c.save(); if(shake)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);

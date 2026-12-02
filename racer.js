@@ -28,7 +28,7 @@ function update(dt){
       if(s.item&&!s.item.taken&&Math.abs(px-s.item.off)<.28){s.item.taken=true;
         if(s.item.kind==="icon"){timeLeft+=3;flash={t:"+3s ✦",c:"#3ddc97",l:40};}else{timeLeft-=5;speed*=.45;flash={t:"BUG! −5s",c:"#e2483d",l:50};}}}
     if(timeLeft<=0){timeLeft=0;state="over";const best=Math.max(+localStorage.getItem("race_best")||0,Math.floor(dist));localStorage.setItem("race_best",best);
-      showOv("Deadline hit ⏰",`You scored ${Math.floor(dist).toLocaleString("en")} points before the release went out. Best: ${best.toLocaleString("en")} points. Post it in the chat!`,"Drive again ↺");}
+      showOv("Deadline hit ⏰",`You scored ${Math.floor(dist).toLocaleString("en")} points before the release went out. Best: ${best.toLocaleString("en")} points. Grab your score 👇`,"Drive again ↺");}
   } else speed*=.96;
   pos=(pos+speed*dt)%(segs.length*SEG);
   bg.far+=seg.curve*sp*dt*.02;bg.mid+=seg.curve*sp*dt*.05;bg.near+=seg.curve*sp*dt*.1;
