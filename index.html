@@ -163,7 +163,7 @@
 
 <script>
 // Show script errors on screen so they're easy to report
-window.addEventListener("error",e=>{const d=document.createElement("div");
+window.addEventListener("error",e=>{if(!e.message||e.message==="Script error.")return;const d=document.createElement("div");
   d.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:999;background:#ff4d6d;color:#fff;font:700 13px Menlo,monospace;padding:8px 14px;border:3px solid #16161d;border-radius:10px;max-width:90vw";
   d.textContent="Error: "+e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")";document.body.appendChild(d);});
 </script>
