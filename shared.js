@@ -1,4 +1,4 @@
-// Shared: hand-drawn app-style icons + 10 minute session timer
+// Shared: hand-drawn app-style icons + 8 minute session timer
 const ICONS = ["chat","camera","music","mail","map","play","notes","cloud","bag","cal","photos","pad","gear","heart","pen","bolt"];
 const ICON_BG = {chat:"#3ddc97",camera:"#ff4d6d",music:"#16161d",mail:"#3a86ff",map:"#b8f15a",play:"#ff3b30",notes:"#ffbe0b",
   cloud:"#5ac8fa",bag:"#ff8c42",cal:"#ffffff",photos:"#ffffff",pad:"#8338ec",gear:"#8e8e93",heart:"#ff2d55",pen:"#ff6b6b",bolt:"#ffd60a"};
@@ -33,10 +33,10 @@ function drawIcon(c,type,x,y,s){
   c.restore();
 }
 
-// Shared 10 minute session timer (starts on first visit, kept across games)
+// Shared 8 minute session timer (starts on first visit, kept across games)
 (function(){
   const el=document.getElementById("timer"); if(!el) return;
-  const LEN=10*60*1000;
+  const LEN=8*60*1000;
   let start=+localStorage.getItem("arcade_start");
   if(!start||Date.now()-start>LEN+5*60*1000){start=Date.now();localStorage.setItem("arcade_start",start);}
   let wasRunning=false;
@@ -49,7 +49,7 @@ function drawIcon(c,type,x,y,s){
     else if(wasRunning){wasRunning=false;if(window.openScore)window.openScore();}
   }
   tick(); setInterval(tick,1000);
-  el.title="Click to restart the 10 minute clock";
+  el.title="Click to restart the 8 minute clock";
   el.style.cursor="pointer";
   el.onclick=()=>{start=Date.now();localStorage.setItem("arcade_start",start);tick();};
 })();

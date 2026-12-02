@@ -315,17 +315,24 @@ function scores(){
 }
 const ptsText=s=>`${s.pts.toLocaleString("en")} ${s.pts===1?"point":"points"}`;
 let cur=null;
-function render(){
-  const a=ARTS[artI];cur=cur||scores();
-  const head=document.getElementById("sc-head");head.textContent="";
-  cur.forEach(s=>{const row=document.createElement("div");row.textContent=ptsText(s)+(s.game?" ":"");
-    if(s.game){const g=document.createElement("b");g.textContent=s.game;row.appendChild(g);}head.appendChild(row);});
+// Random funny name until the player types their own
+const NAMES=["Midnight Player","Mystic Player","Turbo Player","Pixel Player","Cosmic Player","Sneaky Player","Caffeinated Player",
+  "Wildcard Player","Neon Player","Ninja Player","Disco Player","Velvet Player","Glitchy Player","Sleepy Player","Retro Player"];
+let randName=NAMES[Math.floor(Math.random()*NAMES.length)];
+const userName=()=>(document.getElementById("sc-name").value.trim()||randName).toUpperCase();
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+// The sentence is wrapped at 36 characters so the box stays narrow and doesn't scroll sideways
+const wrap=t=>t.split(" ").reduce((ls,w)=>{const l=ls[ls.length-1];(l&&(l+" "+w).length<=36)?ls[ls.length-1]=l+" "+w:ls.push(w);return ls;},[]);
+// One block of text: name, scores, graphic, title and sentence. Shown in the window and copied as-is.
+function block(){
+  const a=ARTS[artI];
   // Drop the leading blank line and the indent shared by every line
   const lines=a.art.replace(/^\n/,"").split("\n").map(l=>l.replace(/\s+$/,""));
   const indent=Math.min(...lines.filter(l=>l).map(l=>l.match(/^ */)[0].length));
-  document.getElementById("sc-pre").textContent=lines.map(l=>l.slice(indent)).join("\n");
-  document.getElementById("sc-line").textContent=`${a.title}: ${LINES[lineI]}`;
+  return [userName(),...cur.map(s=>ptsText(s)+(s.game?" "+s.game.toUpperCase():"")),"",
+    ...lines.map(l=>l.slice(indent)),"",...wrap(`${a.title}: ${LINES[lineI]}`)].join("\n");
 }
+function render(){cur=cur||scores();document.getElementById("sc-pre").textContent=block();}
 
 const css=document.createElement("style");css.textContent=`
 .tb-right{display:flex;gap:12px;align-items:center}
@@ -339,21 +346,20 @@ const css=document.createElement("style");css.textContent=`
 #sc-frame .bar .dots i:first-child{background:var(--hot)}
 #sc-frame .bar span{flex:1;text-align:center}
 #sc-frame .bar button{border:2px solid var(--ink);background:#fff;border-radius:8px;font-weight:700;cursor:pointer;padding:2px 9px}
-#sc-scr{flex:1;min-height:0;overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
-  background:#fff}
-#sc-pre{margin:0;font-family:var(--mono);font-weight:700;font-size:clamp(13px,1.5vw,19px);line-height:1.25;color:var(--ink);white-space:pre}
-#sc-line{font-family:var(--display);font-size:clamp(16px,1.8vw,22px);text-align:center;max-width:40ch;margin:0}
-#sc-head{font-family:var(--mono);font-size:clamp(15px,1.7vw,20px);text-align:center;margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
-#sc-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;padding:12px 14px;border-top:4px solid var(--ink);background:#fff}
-#sc-foot input{font-family:var(--mono);font-size:14px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px;width:180px}
+#sc-scr{flex:1;min-height:0;overflow:auto;padding:24px;display:flex;align-items:center;justify-content:center;background:#fff}
+#sc-pre{margin:auto;font-family:var(--mono);font-size:clamp(12px,1.4vw,17px);line-height:1.3;color:var(--ink);white-space:pre;text-align:left;
+  background:#f4f4f6;border:1px solid #d6d6de;border-radius:8px;padding:16px 20px}
+#sc-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:12px 14px;border-top:4px solid var(--ink);background:#fff}
+#sc-foot input{font-family:var(--mono);font-size:14px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px;width:200px;margin-right:auto}
 #sc-foot .btn{padding:8px 14px;font-size:15px}
 @media print{#sc-back{position:static;background:none}#sc-frame{width:auto;height:auto;box-shadow:none}#sc-foot,.bar button{display:none}}`;
 document.head.appendChild(css);
 const back=document.createElement("div");back.id="sc-back";back.innerHTML=`
 <div id="sc-frame" role="dialog" aria-label="Your score card">
   <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>SCORECARD.EXE</span><button id="sc-x" title="Close">✕</button></div>
-  <div id="sc-scr"><p id="sc-head"></p><pre id="sc-pre"></pre><p id="sc-line"></p></div>
+  <div id="sc-scr"><pre id="sc-pre"></pre></div>
   <div id="sc-foot">
+    <input id="sc-name" maxlength="24" aria-label="Your name">
     <button class="btn" id="sc-re">🎲 Regenerate</button>
     <button class="btn go" id="sc-copy">📋 Copy to clipboard</button>
   </div>
@@ -362,25 +368,23 @@ document.body.appendChild(back);
 
 let prevActive="home";
 function open(){prevActive=window.ACTIVE==="modal"?prevActive:window.ACTIVE;window.ACTIVE="modal";cur=null;
+  const nm=document.getElementById("sc-name");nm.value=localStorage.getItem("sc_name")||"";nm.placeholder=randName;
   artI=pick(ARTS.length,artI);lineI=pick(LINES.length,lineI);render();back.classList.add("on");}
 function close(){back.classList.remove("on");window.ACTIVE=prevActive;}
 document.getElementById("scoreBtn").onclick=open;
 window.openScore=open;
-document.addEventListener("click",e=>{if(e.target.closest("[data-score]"))open();});
+document.addEventListener("click",e=>{if(e.target.closest("[data-score]")){e.preventDefault();open();}});
 document.getElementById("sc-x").onclick=close;
 back.addEventListener("click",e=>{if(e.target===back)close();});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&back.classList.contains("on"))close();});
+document.getElementById("sc-name").addEventListener("input",e=>{localStorage.setItem("sc_name",e.target.value.trim());render();});
 // Regenerate steps through the graphics and sentences in order, so everyone can see them all
 document.getElementById("sc-re").onclick=()=>{artI=(artI+1)%ARTS.length;lineI=(lineI+1)%LINES.length;render();};
 document.getElementById("sc-copy").onclick=async()=>{
-  const art=document.getElementById("sc-pre").textContent,line=document.getElementById("sc-line").textContent,b=document.getElementById("sc-copy");
-  const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-  // One plain message with simple line breaks (like Shift+Enter in Teams), no code block.
-  // Spaces become non-breaking so the graphic keeps its shape; a fixed-width font is requested where the app allows it.
-  const keep=s=>esc(s).replace(/ /g,"&nbsp;");
-  const rows=[...cur.map(s=>esc(ptsText(s))+(s.game?` <b>${esc(s.game)}</b>`:"")),"",...art.split("\n").map(keep),"",esc(line)];
-  const html=`<div style="font-family:Consolas,'Courier New',Menlo,monospace">${rows.join("<br>")}</div>`;
-  const plain=[...cur.map(s=>ptsText(s)+(s.game?" "+s.game:"")),"",art,"",line].join("\n");
+  const txt=block(),b=document.getElementById("sc-copy");
+  // Everything in one code block so it stays together and aligned in Teams
+  const html=`<pre><code>${esc(txt)}</code></pre>`;
+  const plain="```\n"+txt+"\n```";
   try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})})]);}
   catch(err){try{await navigator.clipboard.writeText(plain);}catch(e2){const t=document.createElement("textarea");t.value=plain;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}}
   b.textContent="✅ Copied!";setTimeout(()=>b.textContent="📋 Copy to clipboard",1800);

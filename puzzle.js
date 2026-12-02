@@ -33,28 +33,35 @@ function build(n){
 }
 function drag(d){
   d.addEventListener("pointerdown",e=>{
-    if(d.classList.contains("done"))return;
+    // Ignore finished pieces and a second press while this piece is already being dragged
+    if(d.classList.contains("done")||d.dataset.dragging)return;
+    d.dataset.dragging="1";
     e.preventDefault();d.setPointerCapture(e.pointerId);d.classList.add("drag");d.style.zIndex=++z;d.style.transform="rotate(0)";
     const sx=e.clientX/scale-parseFloat(d.style.left),sy=e.clientY/scale-parseFloat(d.style.top);
     const mv=ev=>{d.style.left=(ev.clientX/scale-sx)+"px";d.style.top=(ev.clientY/scale-sy)+"px";};
-    const up=()=>{d.classList.remove("drag");d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",up);
+    const end=()=>{d.classList.remove("drag");delete d.dataset.dragging;
+      d.removeEventListener("pointermove",mv);d.removeEventListener("pointerup",up);d.removeEventListener("pointercancel",end);};
+    const up=()=>{end();
       const dx=parseFloat(d.style.left)-d.dataset.tx,dy=parseFloat(d.style.top)-d.dataset.ty;
       if(Math.hypot(dx,dy)<Math.max(18,W/N*.3)){d.style.left=d.dataset.tx+"px";d.style.top=d.dataset.ty+"px";d.classList.add("done");d.style.zIndex=1;
         placed++;$("pz-pc").textContent=`${placed} / ${N*N}`;setPts(placed*100);if(placed===N*N)win();}};
-    d.addEventListener("pointermove",mv);d.addEventListener("pointerup",up);
+    d.addEventListener("pointermove",mv);d.addEventListener("pointerup",up);d.addEventListener("pointercancel",end);
   });
 }
+let winTimer=null;
 function win(){clearInterval(timerId);const ms=Date.now()-t0,prev=JSON.parse(localStorage.getItem("pz_best")||"null");
   // Points: 100 per piece plus up to 600 speed bonus (1 per second under 10 minutes)
   const pts=p=>p.n*p.n*100+Math.max(0,600-Math.floor(p.ms/1000)),now={n:N,ms};
   if(!prev||pts(now)>pts(prev))localStorage.setItem("pz_best",JSON.stringify(now));
   setPts(pts(now));
   $("pz-winTxt").textContent=`${pts(now).toLocaleString("en")} points! ${N}×${N} solved in ${fmt(ms)}. Brag about it in the chat!`;
-  setTimeout(()=>$("pz-win").classList.remove("hide"),400);}
+  $("pz-next").textContent=N<6?"Next level →":"Play again ↺";
+  clearTimeout(winTimer);winTimer=setTimeout(()=>$("pz-win").classList.remove("hide"),400);}
 const setPts=p=>$("pz-pts").textContent=`★ ${p.toLocaleString("en")} POINTS`;
-function pick(n){document.querySelectorAll("#pz-lvls [data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));build(n);}
+function pick(n){clearTimeout(winTimer);document.querySelectorAll("#pz-lvls [data-n]").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));build(n);}
 document.querySelectorAll("#pz-lvls [data-n]").forEach(b=>b.onclick=()=>pick(+b.dataset.n));
-$("pz-next").onclick=()=>pick(Math.min(6,N+1));
+// Next level: one step up from the level that was just solved (6×6 starts over at 6×6)
+$("pz-next").onclick=e=>{e.preventDefault();e.stopPropagation();pick(Math.min(6,N+1));};
 const ghost=$("pz-ghost"),peek=$("pz-peek");
 peek.onpointerdown=()=>ghost.style.opacity=.85;peek.onpointerup=peek.onpointerleave=()=>ghost.style.opacity=.12;
 function resize(){const fb=$("pz-fit"),w=fb.clientWidth||960;scale=Math.min(1.25,w/960);stage.style.transform=`scale(${scale})`;fb.style.height=440*scale+"px";}
