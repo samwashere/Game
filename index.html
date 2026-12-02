@@ -189,9 +189,16 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-game]");i
 function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return [c,r.width,r.height];}
 // Floating icon wall
 const wall=document.getElementById("wall"); let wi=[];
-function initWall(){const [c,w,h]=fit(wall);wi=ICONS.slice(0,12).map((t,i)=>({t,x:(i%4)*(w/4)+w/8-30+Math.random()*20,y:Math.floor(i/4)*(h/3)+h/6-30,r:(Math.random()-.5)*.4,p:Math.random()*6}));}
+const badgeImg=new Image(); badgeImg.src="badge.png";
+function initWall(){const [c,w,h]=fit(wall);
+  wi=ICONS.slice(0,12).map((t,i)=>({t,x:(i%4)*(w/4)+w/8-30+Math.random()*20,y:Math.floor(i/4)*(h/3)+h/6-30,r:(Math.random()-.5)*.4,p:Math.random()*6,sz:60}));
+  wi.push({img:badgeImg,x:w/2-60,y:h/2-62,r:(Math.random()-.5)*.15,p:Math.random()*6,sz:120});
+}
 function drawWall(ts){const c=wall.getContext("2d"),w=wall.clientWidth,h=wall.clientHeight;c.clearRect(0,0,w,h);
-  wi.forEach(o=>{c.save();c.translate(o.x+30,o.y+30+Math.sin(ts/600+o.p)*6);c.rotate(o.r+Math.sin(ts/900+o.p)*.08);drawIcon(c,o.t,-30,-30,60);c.restore();});requestAnimationFrame(drawWall);}
+  wi.forEach(o=>{const half=o.sz/2;c.save();c.translate(o.x+half,o.y+half+Math.sin(ts/600+o.p)*6);c.rotate(o.r+Math.sin(ts/900+o.p)*.08);
+    if(o.img){rr(c,-half,-half,o.sz,o.sz,o.sz*.18);c.save();c.clip();if(o.img.complete&&o.img.naturalWidth)c.drawImage(o.img,-half,-half,o.sz,o.sz);c.restore();rr(c,-half,-half,o.sz,o.sz,o.sz*.18);c.lineWidth=Math.max(2,o.sz*.04);c.strokeStyle="#16161d";c.stroke();}
+    else drawIcon(c,o.t,-half,-half,o.sz);
+  c.restore();});requestAnimationFrame(drawWall);}
 // Previews
 function prev1(){const [c,w,h]=fit(document.getElementById("p1"));const s=50;
   ["chat","camera","music","map","notes","heart"].forEach((t,i)=>{c.save();c.translate(w/2-90+(i%3)*68+(i===4?30:0),h/2-55+Math.floor(i/3)*62+(i===4?18:0));c.rotate(i===4?.35:0);drawIcon(c,t,0,0,s);c.restore();});
