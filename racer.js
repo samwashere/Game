@@ -7,7 +7,7 @@ const bug=(()=>{const o=document.createElement("canvas");o.width=o.height=64;con
   g.fillStyle="#16161d";for(let i=0;i<3;i++)g.fillRect(6,22+i*12,52,4);g.fillStyle="#e2483d";g.beginPath();g.ellipse(32,36,20,24,0,0,7);g.fill();
   g.fillStyle="#16161d";g.fillRect(31,14,2,46);g.beginPath();g.arc(32,12,10,0,7);g.fill();g.fillStyle="#fff";g.fillRect(26,9,4,4);g.fillRect(34,9,4,4);return o;})();
 
-let segs=[],pos=0,speed=0,px=0,state="menu",timeLeft=30,dist=0,bg={far:0,mid:0,near:0},flash=null;const keys={};
+let segs=[],pos=0,speed=0,px=0,state="menu",timeLeft=30,dist=0,bg={far:0,mid:0,near:0},flash=null,mX=null;const keys={};
 function build(){segs=[];let ic=0;
   const add=(n,curve)=>{for(let i=0;i<n;i++){const s={curve};
     if(segs.length>40&&segs.length%14===0){s.item={kind:Math.random()<.6?"icon":"bug",t:ICONS[ic++%ICONS.length],off:Math.random()*1.4-.7};}segs.push(s);}};
@@ -19,6 +19,7 @@ function update(dt){
   const sp=speed/MAXS,base=Math.floor(pos/SEG)%segs.length,seg=segs[base];
   if(state==="play"){
     if(keys.ArrowLeft)px-=dt*2.2*Math.min(1,sp+.2); if(keys.ArrowRight)px+=dt*2.2*Math.min(1,sp+.2);
+    if(mX!==null){if(mX<W*.42)px-=dt*2.2*Math.min(1,sp+.2);else if(mX>W*.58)px+=dt*2.2*Math.min(1,sp+.2);}
     px-=dt*sp*sp*seg.curve*0.18;
     speed+=keys[" "]?-MAXS*dt*1.4:MAXS*dt*0.35;
     if(Math.abs(px)>1.05)speed-=MAXS*dt*1.1;
@@ -83,4 +84,8 @@ addEventListener("keydown",e=>{if(window.ACTIVE!=="racer")return;if(e.key.starts
 addEventListener("keyup",e=>keys[e.key]=false);
 [["rc-tL","ArrowLeft"],["rc-tR","ArrowRight"],["rc-tB"," "]].forEach(([id,k])=>{const b=$(id);b.onpointerdown=()=>{keys[k]=true;if(state!=="play")start();};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
 reset();requestAnimationFrame(loop);
+cv.addEventListener('mousemove',e=>{if(window.ACTIVE!=='racer')return;const r=cv.getBoundingClientRect();mX=(e.clientX-r.left)*(W/r.width);});
+cv.addEventListener('mouseleave',()=>{mX=null;keys[' ']=false;});
+cv.addEventListener('mousedown',()=>{if(window.ACTIVE!=='racer')return;if(state!=='play'){start();return;}keys[' ']=true;});
+cv.addEventListener('mouseup',()=>keys[' ']=false);
 };

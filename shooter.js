@@ -2,7 +2,7 @@
 window.initShooter = function(){
 const $=id=>document.getElementById(id),cv=$("sh-cv"),c=cv.getContext("2d"),W=720,H=480;
 const sprites={};ICONS.forEach(t=>{const o=document.createElement("canvas");o.width=o.height=40;drawIcon(o.getContext("2d"),t,2,2,36);sprites[t]=o;});
-const keys={};let state="menu",score=0,lives=3,wave=1,player,bullets,enemies,eb,parts,stars,dir,shake=0,cool=0,best=+localStorage.getItem("inv_best")||0,quip=null;
+const keys={};let state="menu",score=0,lives=3,wave=1,player,bullets,enemies,eb,parts,stars,dir,shake=0,cool=0,best=+localStorage.getItem("inv_best")||0,quip=null,mX=null;
 const QUIPS=["New message!","Update available","Accept cookies?","3 new likes","Rate us ★★★★★","You've been mentioned","Your trial ends soon"];
 
 function reset(){score=0;lives=3;wave=1;player={x:W/2,inv:0};parts=[];stars=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+.5}));spawn();}
@@ -15,7 +15,9 @@ function boom(x,y,col,n=16){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random(
 function update(){
   stars.forEach(s=>{s.y+=s.s;if(s.y>H){s.y=0;s.x=Math.random()*W;}});
   if(state!=="play")return;
-  if(keys.ArrowLeft)player.x-=6; if(keys.ArrowRight)player.x+=6; player.x=Math.max(24,Math.min(W-24,player.x));
+  if(keys.ArrowLeft)player.x-=6; if(keys.ArrowRight)player.x+=6;
+  if(mX!==null){if(mX<player.x-5)player.x=Math.max(mX,player.x-6);else if(mX>player.x+5)player.x=Math.min(mX,player.x+6);}
+  player.x=Math.max(24,Math.min(W-24,player.x));
   if(cool>0)cool--; if(keys[" "]&&cool===0){bullets.push({x:player.x,y:H-60});cool=12;}
   bullets.forEach(b=>b.y-=9); bullets=bullets.filter(b=>b.y>-10);
   const sp=.6+wave*.35+(1-enemies.length/45)*1.6; let edge=false;
@@ -67,4 +69,7 @@ addEventListener("keyup",e=>keys[e.key]=false);
 [["sh-tL","ArrowLeft"],["sh-tR","ArrowRight"],["sh-tF"," "]].forEach(([id,k])=>{const b=$(id);
   b.onpointerdown=()=>{keys[k]=true;if(state!=="play")start();};b.onpointerup=b.onpointerleave=()=>keys[k]=false;});
 reset();loop();
+cv.addEventListener('mousemove',e=>{if(window.ACTIVE!=='shooter')return;const r=cv.getBoundingClientRect();mX=(e.clientX-r.left)*(W/r.width);});
+cv.addEventListener('mouseleave',()=>mX=null);
+cv.addEventListener('click',()=>{if(window.ACTIVE!=='shooter')return;if(state!=='play'){start();return;}if(cool===0){bullets.push({x:player.x,y:H-60});cool=12;}});
 };

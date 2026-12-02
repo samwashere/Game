@@ -350,17 +350,19 @@ const css=document.createElement("style");css.textContent=`
 #sc-scr{flex:1;min-height:0;overflow:auto;padding:24px;display:flex;align-items:center;justify-content:center;background:#fff}
 #sc-pre{margin:auto;font-family:var(--mono);font-size:clamp(12px,1.4vw,17px);line-height:1.3;color:var(--ink);white-space:pre;text-align:left;
   background:#f4f4f6;border:1px solid #d6d6de;border-radius:8px;padding:16px 20px}
+#sc-frame .sc-namebar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:3px solid var(--ink);background:#fafafa;font-family:var(--mono);font-size:14px;font-weight:700}
+#sc-frame .sc-namebar label{white-space:nowrap}
+#sc-frame .sc-namebar input{font-family:var(--mono);font-size:14px;padding:6px 10px;border:3px solid var(--ink);border-radius:10px;width:220px;flex:1;max-width:320px}
 #sc-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;padding:12px 14px;border-top:4px solid var(--ink);background:#fff}
-#sc-foot input{font-family:var(--mono);font-size:14px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px;width:200px;margin-right:auto}
 #sc-foot .btn{padding:8px 14px;font-size:15px}
 @media print{#sc-back{position:static;background:none}#sc-frame{width:auto;height:auto;box-shadow:none}#sc-foot,.bar button{display:none}}`;
 document.head.appendChild(css);
 const back=document.createElement("div");back.id="sc-back";back.innerHTML=`
 <div id="sc-frame" role="dialog" aria-label="Your score card">
   <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span>SCORECARD.EXE</span><button id="sc-x" title="Close">✕</button></div>
+  <div class="sc-namebar"><label for="sc-name">Username:</label><input id="sc-name" maxlength="24" aria-label="Your name"></div>
   <div id="sc-scr"><pre id="sc-pre"></pre></div>
   <div id="sc-foot">
-    <input id="sc-name" maxlength="24" aria-label="Your name">
     <button class="btn" id="sc-re">🎲 Regenerate</button>
     <button class="btn go" id="sc-copy">📋 Copy to clipboard</button>
   </div>
@@ -383,7 +385,6 @@ document.getElementById("sc-name").addEventListener("input",e=>{localStorage.set
 document.getElementById("sc-re").onclick=()=>{artI=(artI+1)%ARTS.length;lineI=(lineI+1)%LINES.length;render();};
 document.getElementById("sc-copy").onclick=async()=>{
   const txt=block(),b=document.getElementById("sc-copy");
-  // Everything in one code block so it stays together and aligned in Teams
   const html=`<pre><code>${esc(txt)}</code></pre>`;
   const plain="```\n"+txt+"\n```";
   try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})})]);}
