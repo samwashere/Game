@@ -303,8 +303,9 @@ const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%
 const GAMES={puzzle:"Icon Jigsaw",shooter:"Notification Invaders",racer:"Deadline Drive"};
 function scores(){
   const pz=JSON.parse(localStorage.getItem("pz_best")||"null"),inv=+localStorage.getItem("inv_best")||0,race=+localStorage.getItem("race_best")||0;
+  const live=window.LIVE_SCORE||{};
   // Jigsaw points: 100 per piece plus a speed bonus
-  const played={puzzle:pz?pz.n*pz.n*100+Math.max(0,600-Math.floor(pz.ms/1000)):0,shooter:inv,racer:race};
+  const played={puzzle:pz?pz.n*pz.n*100+Math.max(0,600-Math.floor(pz.ms/1000)):0,shooter:Math.max(inv,live.shooter||0),racer:Math.max(race,live.racer||0)};
   const c=Object.keys(GAMES).map(k=>{const opened=+localStorage.getItem("opened_"+k)||0;
     return {pts:played[k]||(opened?1:0),opened,game:GAMES[k]};}).filter(x=>x.pts>0);
   if(!c.length)return [{pts:0,game:""}];

@@ -73,7 +73,7 @@ function car(){const lean=(keys.ArrowLeft?-1:keys.ArrowRight?1:0)*(speed>0?1:0),
   c.fillStyle="#16161d";c.fillRect(-56,-48,112,6);c.fillStyle="#fff";c.font="700 10px Menlo";c.textAlign="center";c.fillText("SHIP IT",0,-15);c.restore();}
 
 let last=performance.now();
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(window.ACTIVE==="racer"){update(dt);draw();}requestAnimationFrame(loop);}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(window.ACTIVE==="racer"){update(dt);draw();}if(state==="play")(window.LIVE_SCORE=window.LIVE_SCORE||{}).racer=Math.floor(dist);requestAnimationFrame(loop);}
 const ov=$("rc-ov");
 function showOv(t,p,b){$("rc-ovT").textContent=t;$("rc-ovP").textContent=p;$("rc-start").textContent=b;ov.classList.remove("hide");$("rc-score").classList.remove("hide-btn");}
 function start(){reset();state="play";ov.classList.add("hide");}

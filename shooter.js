@@ -54,7 +54,7 @@ function draw(){
     const w=c.measureText(quip.txt).width+28;c.fillStyle="#fff";c.fillRect(W/2-w/2,H/2-20,w,36);c.fillStyle="#16161d";c.fillText(quip.txt,W/2,H/2+4);c.globalAlpha=1;}
   c.restore();
 }
-function loop(){if(window.ACTIVE==="shooter"){update();draw();}requestAnimationFrame(loop);}
+function loop(){if(window.ACTIVE==="shooter"){update();draw();}if(state==="play")(window.LIVE_SCORE=window.LIVE_SCORE||{}).shooter=score;requestAnimationFrame(loop);}
 
 const ov=$("sh-ov");
 function showOv(t,p,b){$("sh-ovT").textContent=t;$("sh-ovP").textContent=p;$("sh-start").textContent=b;ov.classList.remove("hide");$("sh-score").classList.remove("hide-btn");}
