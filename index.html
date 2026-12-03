@@ -202,30 +202,43 @@ function prev3(){const [c,w,h]=fit(document.getElementById("p3"));const g=c.crea
   c.fillStyle="#ffbe0b";c.beginPath();c.arc(w/2,h*.5,36,Math.PI,0);c.fill();c.fillStyle="#8338ec";c.beginPath();c.moveTo(0,h*.55);for(let x=0;x<=w;x+=40)c.lineTo(x,h*.55-20-Math.sin(x/50)*18);c.lineTo(w,h*.55);c.fill();
   c.fillStyle="#3ddc97";c.fillRect(0,h*.55,w,h);c.fillStyle="#555";c.beginPath();c.moveTo(w/2-10,h*.55);c.lineTo(w/2+10,h*.55);c.lineTo(w*.85,h);c.lineTo(w*.15,h);c.fill();
   c.fillStyle="#ff4d6d";c.fillRect(w/2-24,h-46,48,26);c.fillStyle="#16161d";c.fillRect(w/2-28,h-24,14,10);c.fillRect(w/2+14,h-24,14,10);drawIcon(c,"bolt",w/2+30,h*.62,26);}
-// Fireworks — small bursts around the badge (right side of hero)
+// Fireworks — fixed particle pool, no accumulation
 (function(){
   const cv=document.getElementById('fw');if(!cv)return;
-  const c=cv.getContext('2d');let w=0,h=0,ps=[];
+  const c=cv.getContext('2d');let w=0,h=0;
   const COLS=['#f5c41e','#b8f15a','#e2483d','#ffffff','#3ddc97','#ffbe0b','#ff4d6d'];
+  // Fixed pool — allocated once, recycled forever
+  const POOL=180;
+  const ps=Array.from({length:POOL},()=>({x:0,y:0,vx:0,vy:0,alpha:0,r:0,col:'#fff'}));
   function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;c.setTransform(d,0,0,d,0,0);w=r.width;h=r.height;}
   function burst(x,y,big){
     const n=big?10+Math.floor(Math.random()*8):7+Math.floor(Math.random()*6);
-    for(let i=0;i<n;i++){const a=(i/n)*6.28+Math.random()*.5,s=(big?1.8:1)+Math.random()*(big?3:2);
-      const bigP=Math.random()<(big?.35:.15);
-      ps.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,alpha:1,r:bigP?(3.5+Math.random()*2.5):(1.5+Math.random()*1.5),col:COLS[Math.floor(Math.random()*COLS.length)]});}
+    let spawned=0;
+    for(let i=0;i<POOL&&spawned<n;i++){
+      if(ps[i].alpha>0)continue; // in use
+      const a=(spawned/n)*6.28+Math.random()*.5, s=(big?1.8:1)+Math.random()*(big?3:2);
+      ps[i].x=x;ps[i].y=y;ps[i].vx=Math.cos(a)*s;ps[i].vy=Math.sin(a)*s;
+      ps[i].alpha=1;ps[i].col=COLS[Math.floor(Math.random()*COLS.length)];
+      ps[i].r=Math.random()<(big?.35:.15)?(3.5+Math.random()*2.5):(1.5+Math.random()*1.5);
+      spawned++;
+    }
   }
   function launch(){
     const big=Math.random()<.4;
-    burst(w*(.04+Math.random()*.92), h*(.04+Math.random()*.92), big);
-    if(Math.random()<.6) setTimeout(()=>burst(w*(.04+Math.random()*.92),h*(.04+Math.random()*.92),false),200+Math.random()*350);
-    if(Math.random()<.3) setTimeout(()=>burst(w*(.04+Math.random()*.92),h*(.04+Math.random()*.92),true),500+Math.random()*500);
+    burst(w*(.04+Math.random()*.92),h*(.04+Math.random()*.92),big);
+    if(Math.random()<.6)setTimeout(()=>burst(w*(.04+Math.random()*.92),h*(.04+Math.random()*.92),false),200+Math.random()*350);
+    if(Math.random()<.3)setTimeout(()=>burst(w*(.04+Math.random()*.92),h*(.04+Math.random()*.92),true),500+Math.random()*500);
     setTimeout(launch,400+Math.random()*800);
   }
   function loop(){
     c.clearRect(0,0,w,h);
-    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.97;p.vy*=.97;p.alpha-=.014;
-      c.globalAlpha=Math.max(0,p.alpha);c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.28);c.fill();});
-    c.globalAlpha=1;ps=ps.filter(p=>p.alpha>0);
+    for(let i=0;i<POOL;i++){
+      const p=ps[i];if(p.alpha<=0)continue;
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.045;p.vx*=.97;p.vy*=.97;p.alpha-=.014;
+      if(p.alpha<=0){p.alpha=0;continue;}
+      c.globalAlpha=p.alpha;c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.28);c.fill();
+    }
+    c.globalAlpha=1;
     requestAnimationFrame(loop);
   }
   resize();addEventListener('resize',resize);launch();loop();
