@@ -48,7 +48,5 @@ function drawIcon(c,type,x,y,s){
     else if(wasRunning){wasRunning=false;if(window.openScore)window.openScore();}
   }
   tick(); setInterval(tick,1000);
-  el.title="Click to restart the 6 minute clock";
-  el.style.cursor="pointer";
-  el.onclick=()=>{start=Date.now();localStorage.setItem("arcade_start",start);tick();};
+  window.resetTimer=()=>{start=Date.now();localStorage.setItem("arcade_start",start);tick();};
 })();
